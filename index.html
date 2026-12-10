@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nhà trọ">
+<link rel="manifest" href="manifest.json">
+<title>Quản lý nhà trọ</title>
+<style>
+:root{--green:#166534;--green2:#15803d;--bg:#f3f6f3;--card:#fff;--ink:#17231b;--muted:#68756c;--line:#e1e9e2;--red:#b91c1c;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:88px}
+header{background:linear-gradient(135deg,#14532d,#15803d);color:white;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;margin:0 0 4px}header p{margin:0;opacity:.85;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+.tabs button{border:0;background:#e5eee6;color:#35513d;border-radius:12px;padding:11px 3px;font-size:13px;font-weight:700}
+.tabs button.active{background:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat strong{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+.section-title{font-size:18px;font-weight:800;margin:18px 2px 10px}
+.block-head{display:flex;align-items:center;justify-content:space-between;margin:15px 2px 9px}
+.block-head h3{margin:0;font-size:17px}.pill{font-size:12px;background:#e8f3ea;color:var(--green);padding:5px 9px;border-radius:30px;font-weight:700}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.room{background:white;border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:left;min-height:92px;color:var(--ink)}
+.room b{font-size:17px;display:block;margin-bottom:7px}.room small{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .status{font-size:11px;font-weight:700;margin-top:6px;display:inline-block}
+.room.occupied{border-left:4px solid #16a34a}.room.vacant{border-left:4px solid #d97706}
+button,.btn{cursor:pointer;border:0;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700}
+.primary{background:var(--green);color:white}.secondary{background:#e8eee9;color:#25432d}.danger{background:#fee2e2;color:#991b1b}.full{width:100%;margin-top:9px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px;color:#405247}
+input,select,textarea{width:100%;border:1px solid #cfdacf;border-radius:11px;padding:12px;font:16px inherit;background:white;color:var(--ink);min-height:45px}
+input:focus,select:focus{outline:2px solid #86b994;border-color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted);font-size:13px}.money{font-weight:800;font-size:22px;color:var(--green)}
+.summary-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.summary-line:last-child{border:0}.total{font-size:18px;font-weight:800}
+.notice{background:#fff7df;border:1px solid #f3df9e;padding:11px;border-radius:12px;font-size:13px;color:#70520b;margin:10px 0}
+.hidden{display:none!important}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:9px;justify-content:center}
+.bottom button{max-width:360px;width:100%}
+.invoice{background:white;padding:20px;border:1px solid var(--line);border-radius:14px}
+.invoice h2{text-align:center;margin:0 0 4px}.invoice .center{text-align:center}
+.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.slip{max-width:480px;margin:0 auto;border:1.5px solid #222;background:#fff;color:#111;font-family:'Times New Roman',Times,serif;padding:12px 10px 16px}
+.slip-head{position:relative;text-align:center;font-size:13px;line-height:1.35}.slip-head svg{position:absolute;left:0;top:2px}
+.slip-head h2{font-size:23px;margin:0 0 2px;letter-spacing:.3px}
+.slip table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.slip th,.slip td{border:1px solid #222;padding:8px 4px;text-align:center;vertical-align:middle}
+.slip td.l{text-align:left;padding-left:6px}.slip th{font-weight:400}.slip tr.grand td{font-weight:700}
+.slip-thanks{text-align:center;margin:12px 0 0;font-size:15px}
+#billPreview,#printableInvoice{padding:4px;border:0;background:transparent}
+@media(max-width:420px){.slip table{font-size:12px}.slip th,.slip td{padding:7px 2px}.slip-head h2{font-size:19px}}
+@media(min-width:600px){.rooms{grid-template-columns:repeat(4,1fr)}}
+@media print{body{background:white;padding:0}header,.tabs,.bottom,.no-print,main>.panel:not(#invoicePanel){display:none!important}#invoicePanel{display:block!important}main{padding:0}.invoice{border:0;border-radius:0}.panel{display:none!important}#invoicePanel{display:block!important}}
+</style>
+</head>
+<body>
+<header><h1>🏠 Quản lý nhà trọ</h1><p>2 dãy • 19 phòng • Tính tiền & hóa đơn</p></header>
+<main>
+<nav class="tabs no-print">
+<button class="active" data-tab="home">Tổng quan</button>
+<button data-tab="roomsPanel">Phòng</button>
+<button data-tab="billPanel">Hóa đơn</button>
+</nav>
+
+<section id="home" class="panel active">
+<div class="stats">
+<div class="stat"><strong id="totalRooms">19</strong><span>Tổng phòng</span></div>
+<div class="stat"><strong id="occupiedRooms">0</strong><span>Đang thuê</span></div>
+<div class="stat"><strong id="vacantRooms">19</strong><span>Phòng trống</span></div>
+</div>
+<div class="card">
+<div class="muted">Chọn phòng để nhập chỉ số điện nước và lập hóa đơn tháng.</div>
+</div>
+<div class="section-title">Tình trạng từng dãy</div>
+<div id="homeBlocks"></div>
+<div class="notice">Chạm vào một phòng để cập nhật người thuê, chỉ số điện nước hoặc tình trạng thanh toán.</div>
+</section>
+
+<section id="roomsPanel" class="panel">
+<div class="row">
+<div><label>Chọn dãy</label><select id="blockFilter"><option value="all">Cả hai dãy</option><option value="A">Dãy A</option><option value="B">Dãy B</option></select></div>
+<div><label>Tìm phòng</label><input id="roomSearch" placeholder="Ví dụ A3, tên..." /></div>
+</div>
+<div id="roomBlocks"></div>
+</section>
+
+<section id="roomDetail" class="panel">
+<button class="secondary no-print" id="backRooms">← Danh sách phòng</button>
+<div class="section-title" id="detailTitle">Phòng A1</div>
+<div class="card">
+<label>Tình trạng</label><select id="rStatus"><option value="occupied">Đang có người thuê</option><option value="vacant">Phòng trống</option></select>
+<div><label>Họ tên người thuê</label><input id="rName" placeholder="Tên người thuê"></div>
+<label>Tiền thuê phòng (đồng/tháng)</label><input id="rRent" type="number" min="0">
+<div class="row"><div><label>Số người đang ở</label><input id="rPeople" type="number" min="0" step="1" value="1"></div><div><label>Ngày bắt đầu thuê</label><input id="rStart" type="date"></div></div>
+<div class="row"><div><label>Đơn giá điện (đ/kWh)</label><input id="rElecRate" type="number" min="0"></div><div><label>Đơn giá nước (đ/m³)</label><input id="rWaterRate" type="number" min="0"></div></div>
+<div class="row"><div><label>Phí rác (đ/người/tháng)</label><input id="rTrashRate" type="number" min="0"></div><div><label>Phí an ninh (đ/phòng/tháng)</label><input id="rSecurity" type="number" min="0"></div></div>
+<div><label>Ghi chú</label><input id="rNote" placeholder="Ghi chú"></div>
+<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rRound" style="width:auto;min-height:0"> Làm tròn tiền điện đến 1.000đ</label>
+</div>
+<div class="section-title">Chỉ số điện nước tháng này</div>
+<div class="card">
+<div class="row"><div><label>Tháng ghi hóa đơn</label><input id="rMonth" type="month"></div><div><label>Đến ngày (ngày chốt số)</label><input id="rDate" type="date"></div></div>
+<div class="row"><div><label>Từ ngày</label><input id="rFrom" type="date"></div><div><label>Khoản khác (đồng)</label><input id="rOther" type="number" min="0"></div></div>
+<label>Nội dung khoản khác</label><input id="rOtherNote" placeholder="Nếu có">
+<div class="row"><div><label>Điện cũ (kWh)</label><input id="eOld" type="number" min="0"></div><div><label>Điện mới (kWh)</label><input id="eNew" type="number" min="0"></div></div>
+<div class="muted" id="eUsage">Tiêu thụ: 0 kWh</div>
+<div class="row"><div><label>Nước cũ (m³)</label><input id="wOld" type="number" min="0"></div><div><label>Nước mới (m³)</label><input id="wNew" type="number" min="0"></div></div>
+<div class="muted" id="wUsage">Tiêu thụ: 0 m³</div>
+<div class="muted">Phí rác được tự tính theo số người ở. Phí an ninh tính theo đơn giá riêng của phòng.</div>
+<div class="section-title">Tạm tính</div>
+<div id="roomCalculation"></div>
+<button class="primary full" id="saveRoom">Lưu thông tin & chỉ số tháng</button>
+<button class="secondary full" id="makeInvoice">Xem hóa đơn PDF</button>
+</div>
+<div class="section-title">Lịch sử chỉ số các tháng</div><div class="card" id="roomHistory"><span class="muted">Chưa có lịch sử.</span></div>
+</section>
+
+<section id="billPanel" class="panel">
+<div class="section-title">Hóa đơn từng phòng</div>
+<div class="row"><div><label>Tháng</label><input type="month" id="billMonth"></div><div><label>Chọn phòng</label><select id="billRoom"></select></div></div>
+<div id="billPreview" class="invoice" style="margin-top:12px"></div>
+<button class="primary full no-print" id="printBill">Xuất / Lưu hóa đơn PDF</button>
+<div class="muted no-print">Trên iPhone: nhấn Chia sẻ trong màn hình in → Lưu vào Tệp để lưu PDF.</div>
+</section>
+
+<section id="invoicePanel" class="panel">
+<div id="printableInvoice" class="invoice"></div>
+</section>
+
+
+</main>
+
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';
+const nowMonth=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const today=()=>new Date().toISOString().slice(0,10);
+const defaultData=()=>{
+ const rooms={};
+ ['A','B'].forEach((b)=>{let count=b==='A'?7:12;for(let i=1;i<=count;i++){let id=b+i;rooms[id]={id,block:b,status:'vacant',name:'',rent:1500000,people:1,electricRate:3500,waterRate:15000,trashRate:0,security:0,start:'',note:'',history:{}}}});
+ return {version:1,settings:{A:{electric:3500,water:15000,rent:1500000},B:{electric:3500,water:15000,rent:1500000}},rooms};
+};
+let data;
+try{data=JSON.parse(localStorage.getItem('boardingHouseData'))||defaultData()}catch(e){data=defaultData()}
+let currentRoom='A1', currentMonth=nowMonth(), autoFrom='';
+function persist(){localStorage.setItem('boardingHouseData',JSON.stringify(data));renderHome();renderRooms();fillBillSelect()}
+function getRoom(id){return data.rooms[id]}
+function getRecord(id,month){let r=getRoom(id);if(r.history[month])return r.history[month];let prev=Object.keys(r.history).filter(m=>m<month).sort().reverse()[0];let last=prev?r.history[prev]:null;return {eOld:last?Number(last.eNew)||0:0,eNew:last?Number(last.eNew)||0:0,wOld:last?Number(last.wNew)||0:0,wNew:last?Number(last.wNew)||0:0,date:'',from:last&&last.date||'',other:0,otherNote:'',roundElec:!!r.roundElec,rent:r.rent,people:r.people??1,electricRate:r.electricRate??3500,waterRate:r.waterRate??15000,trashRate:r.trashRate??0,security:r.security??0}}
+function calc(id,rec){let r=getRoom(id),eu=Math.max(0,+rec.eNew-(+rec.eOld)),wu=Math.max(0,+rec.wNew-(+rec.wOld));
+ let er=rec.electricRate??r.electricRate??3500,wr=rec.waterRate??r.waterRate??15000,tr=rec.trashRate??r.trashRate??0,sr=rec.security??r.security??0,people=rec.people??r.people??1,rent=rec.rent??r.rent??0;
+ let e=eu*er,w=wu*wr,trash=people*tr,security=sr,other=+rec.other||0;if(rec.roundElec)e=Math.round(e/1000)*1000;
+ return {eu,wu,e,w,trash,security,other,rent,people,er,wr,tr,total:rent+e+w+trash+security+other}}
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showPanel(b.dataset.tab));
+function roomTile(r){return `<button class="room ${r.status}" data-room="${r.id}"><b>${r.id}</b><small>${r.name||'Chưa có người thuê'}</small><span class="status" style="color:${r.status==='occupied'?'#15803d':'#a16207'}">${r.status==='occupied'?'● Đang thuê':'● Còn trống'}</span></button>`}
+function renderHome(){
+ let vals=Object.values(data.rooms),occ=vals.filter(r=>r.status==='occupied').length;
+ $('totalRooms').textContent=vals.length;$('occupiedRooms').textContent=occ;$('vacantRooms').textContent=vals.length-occ;
+
+ $('homeBlocks').innerHTML=['A','B'].map(b=>{let arr=Object.values(data.rooms).filter(r=>r.block===b),o=arr.filter(r=>r.status==='occupied').length;return `<div class="card" style="margin-bottom:10px"><div class="block-head"><h3>Dãy ${b}</h3><span class="pill">${o}/${arr.length} đang thuê</span></div><div class="rooms">${arr.map(roomTile).join('')}</div></div>`}).join('');
+}
+function renderRooms(){
+ let filter=$('blockFilter').value,term=$('roomSearch').value.toLowerCase();
+ $('roomBlocks').innerHTML=['A','B'].filter(b=>filter==='all'||filter===b).map(b=>{let arr=Object.values(data.rooms).filter(r=>r.block===b&&(`${r.id} ${r.name}`.toLowerCase().includes(term)));return `<div class="card" style="margin-bottom:12px"><div class="block-head"><h3>Dãy ${b}</h3><span class="pill">${arr.length} phòng phù hợp</span></div><div class="rooms">${arr.map(roomTile).join('')}</div></div>`}).join('');
+}
+function bindTiles(){document.addEventListener('click',e=>{let t=e.target.closest('[data-room]');if(t)openRoom(t.dataset.room)})}
+function openRoom(id){
+ currentRoom=id;let r=getRoom(id),rec=getRecord(id,currentMonth);
+ $('detailTitle').textContent='Phòng '+id;$('rStatus').value=r.status;$('rName').value=r.name;$('rRound').checked=!!r.roundElec;$('rRent').value=r.rent;$('rPeople').value=r.people??1;$('rElecRate').value=r.electricRate??3500;$('rWaterRate').value=r.waterRate??15000;$('rTrashRate').value=r.trashRate??0;$('rSecurity').value=r.security??0;$('rStart').value=r.start||'';$('rNote').value=r.note||'';
+ $('rMonth').value=currentMonth;$('rDate').value=rec.date||today();setFrom(rec);$('rOther').value=rec.other||'';$('rOtherNote').value=rec.otherNote||'';$('eOld').value=rec.eOld;$('eNew').value=rec.eNew;$('wOld').value=rec.wOld;$('wNew').value=rec.wNew;
+ ['eOld','eNew','wOld','wNew','rRent','rPeople','rElecRate','rWaterRate','rTrashRate','rSecurity','rOther'].forEach(id=>$(id).oninput=updateCalc);
+ $('rRound').onchange=updateCalc;
+ $('rDate').oninput=()=>{if(!$('rFrom').value||$('rFrom').value===autoFrom){autoFrom=defaultFrom(currentRoom,currentMonth,$('rDate').value);$('rFrom').value=autoFrom}};
+ $('rMonth').onchange=()=>{currentMonth=$('rMonth').value;let x=getRecord(currentRoom,currentMonth);$('eOld').value=x.eOld;$('eNew').value=x.eNew;$('wOld').value=x.wOld;$('wNew').value=x.wNew;$('rDate').value=x.date||today();setFrom(x);$('rOther').value=x.other||'';$('rOtherNote').value=x.otherNote||'';$('rRound').checked=!!x.roundElec;updateCalc();renderHistory()};
+ updateCalc();renderHistory();showPanel('roomDetail');
+}
+function readRecord(){let r=getRoom(currentRoom);return {eOld:+$('eOld').value||0,eNew:+$('eNew').value||0,wOld:+$('wOld').value||0,wNew:+$('wNew').value||0,date:$('rDate').value,from:$('rFrom').value,other:+$('rOther').value||0,otherNote:$('rOtherNote').value.trim(),roundElec:$('rRound').checked,rent:+$('rRent').value||0,people:+$('rPeople').value||0,electricRate:+$('rElecRate').value||0,waterRate:+$('rWaterRate').value||0,trashRate:+$('rTrashRate').value||0,security:+$('rSecurity').value||0}}
+function updateCalc(){let rec=readRecord(),c=calc(currentRoom,rec);$('eUsage').textContent=`Tiêu thụ: ${c.eu} kWh`;$('wUsage').textContent=`Tiêu thụ: ${c.wu} m³`;$('roomCalculation').innerHTML=`<div class="summary-line"><span>Tiền phòng</span><b>${fmt(c.rent)}</b></div><div class="summary-line"><span>Điện (${c.eu} kWh × ${fmt(c.er)})</span><b>${fmt(c.e)}</b></div><div class="summary-line"><span>Nước (${c.wu} m³ × ${fmt(c.wr)})</span><b>${fmt(c.w)}</b></div><div class="summary-line"><span>Rác (${c.people} người × ${fmt(c.tr)})</span><b>${fmt(c.trash)}</b></div><div class="summary-line"><span>An ninh</span><b>${fmt(c.security)}</b></div>${c.other?`<div class="summary-line"><span>Khác</span><b>${fmt(c.other)}</b></div>`:''}<div class="summary-line total"><span>Tổng cộng</span><b>${fmt(c.total)}</b></div>`}
+function renderHistory(){let h=getRoom(currentRoom).history,keys=Object.keys(h).sort().reverse();$('roomHistory').innerHTML=keys.length?keys.map(m=>{let c=calc(currentRoom,h[m]);return `<div class="history-item"><b>${m}</b> · Điện ${c.eu} kWh · Nước ${c.wu} m³ · ${c.people} người<br><b>${fmt(c.total)}</b></div>`}).join(''):'<span class="muted">Chưa có lịch sử.</span>'}
+$('saveRoom').onclick=()=>{
+ let r=getRoom(currentRoom);r.status=$('rStatus').value;r.name=$('rName').value.trim();r.roundElec=$('rRound').checked;r.rent=+$('rRent').value||0;r.people=+$('rPeople').value||0;r.electricRate=+$('rElecRate').value||0;r.waterRate=+$('rWaterRate').value||0;r.trashRate=+$('rTrashRate').value||0;r.security=+$('rSecurity').value||0;r.start=$('rStart').value;r.note=$('rNote').value;
+ let rec=readRecord();if(rec.eNew<rec.eOld||rec.wNew<rec.wOld){if(!confirm('Chỉ số mới nhỏ hơn chỉ số cũ. Bạn vẫn muốn lưu?'))return}
+ r.history[currentMonth]=rec;persist();renderHistory();alert('Đã lưu thông tin phòng '+currentRoom);
+};
+$('makeInvoice').onclick=()=>{showPanel('billPanel');$('billRoom').value=currentRoom;$('billMonth').value=currentMonth;renderBill()};
+$('backRooms').onclick=()=>showPanel('roomsPanel');
+$('blockFilter').onchange=renderRooms;$('roomSearch').oninput=renderRooms;
+function fillBillSelect(){let old=$('billRoom').value;$('billRoom').innerHTML=Object.keys(data.rooms).map(id=>`<option value="${id}">Phòng ${id}</option>`).join('');if(data.rooms[old])$('billRoom').value=old}
+const pad2=n=>String(n).padStart(2,'0');
+const num=n=>(Number(n)||0).toLocaleString('vi-VN');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseD(v){let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?{y:+m[1],m:+m[2],d:+m[3]}:null}
+function monthBefore(p){let y=p.y,m=p.m-1;if(m<1){m=12;y--}return {y,m,d:Math.min(p.d,new Date(y,m,0).getDate())}}
+function defaultFrom(id,month,toStr){let h=getRoom(id).history,prev=Object.keys(h).filter(k=>k<month&&h[k].date).sort().reverse()[0];if(prev)return h[prev].date;let p=parseD(toStr);if(!p)return '';p=monthBefore(p);return p.y+'-'+pad2(p.m)+'-'+pad2(p.d)}
+function setFrom(rec){autoFrom=defaultFrom(currentRoom,currentMonth,$('rDate').value);$('rFrom').value=rec.from||autoFrom}
+const dText=(v,w)=>{let p=parseD(v);return `${w} ngày ${p?p.d:'……'} tháng ${p?p.m:'……'} năm ${p?p.y:'……'}`};
+function invoiceHTML(id,month){
+ let rec=getRecord(id,month),c=calc(id,rec),from=rec.from||defaultFrom(id,month,rec.date),note=rec.otherNote?': '+esc(rec.otherNote):'',e='<td></td>';
+ return `<div class="slip"><div class="slip-head"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/><path d="M7 13l5-4 5 4M9 13v5h6v-5"/></svg><h2>HÓA ĐƠN PHÒNG TRỌ</h2><div>Phòng số ${esc(id)}</div><div>${dText(from,'Từ')}</div><div>${dText(rec.date,'Đến')}</div></div>
+ <table><thead><tr><th></th><th>Số cũ</th><th>Số mới</th><th>Sử dụng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>
+ <tr><td class="l">Điện</td><td>${rec.eOld}</td><td>${rec.eNew}</td><td>${c.eu}</td><td>${num(c.er)} vnd/kW</td><td>${num(c.e)}</td></tr>
+ <tr><td class="l">Nước</td><td>${rec.wOld}</td><td>${rec.wNew}</td><td>${c.wu}</td><td>${num(c.wr)} vnd/m³</td><td>${num(c.w)}</td></tr>
+ <tr><td class="l">Rác thải</td>${e}${e}<td>${c.people} người</td><td>${num(c.tr)} vnd/người</td><td>${num(c.trash)}</td></tr>
+ <tr><td class="l">An ninh</td>${e}${e}${e}<td>${num(c.security)} vnd/hộ/tháng</td><td>${num(c.security)}</td></tr>
+ <tr><td class="l">Giá phòng</td>${e}${e}${e}<td>vnd/tháng</td><td>${num(c.rent)}</td></tr>
+ <tr><td class="l">Khác${note}</td>${e}${e}${e}${e}<td>${c.other?num(c.other):''}</td></tr>
+ <tr class="grand"><td class="l" colspan="4">Tổng số tiền cần thanh toán</td><td>${num(c.total)}</td><td>vnd</td></tr></tbody></table>
+ <p class="slip-thanks">Cảm ơn Bạn đã thanh toán !!!</p></div>`;
+}
+function renderBill(){let id=$('billRoom').value||'A1',m=$('billMonth').value||nowMonth();$('billPreview').innerHTML=invoiceHTML(id,m);$('printableInvoice').innerHTML=invoiceHTML(id,m)}
+$('billRoom').onchange=renderBill;$('billMonth').onchange=renderBill;
+$('printBill').onclick=()=>{renderBill();window.print()};
+
+renderHome();renderRooms();fillBillSelect();$('billMonth').value=nowMonth();renderBill();bindTiles();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
